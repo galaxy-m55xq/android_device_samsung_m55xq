@@ -18,9 +18,6 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/non_ab_device.mk)
 # API levels
 PRODUCT_SHIPPING_API_LEVEL := 34
 
-PRODUCT_COPY_FILES += \
-    device/samsung/m55xq/prebuilts/kernel:$(PRODUCT_OUT)/kernel
-
 # Boot control
 PRODUCT_PACKAGES += \
     android.hardware.boot-service.qti \
@@ -236,10 +233,7 @@ PRODUCT_PACKAGES += \
 
 # Other
 PRODUCT_PACKAGES += \
-    android.hardware.power-service \
-    android.hardware.thermal@2.0-service.qti \
-    android.hardware.lights-service.qti \
-    android.hardware.vibrator-service.qti
+    android.hardware.thermal@2.0-service.qti
 
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \

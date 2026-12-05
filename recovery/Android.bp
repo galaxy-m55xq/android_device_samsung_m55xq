@@ -20,7 +20,6 @@ cc_library_static {
     header_libs: ["libbase_headers"],
     include_dirs: [
         "bootable/recovery",
-        "bootable/recovery/edify/include",
         "bootable/deprecated-ota/edify/include",
         "bootable/recovery/otautil/include",
     ],

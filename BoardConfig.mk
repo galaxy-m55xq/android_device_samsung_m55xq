@@ -75,27 +75,6 @@ TARGET_KERNEL_CONFIG := \
     gki_defconfig \
     vendor/x55_GKI.config
 
-# Kernel modules (from source)
-TARGET_KERNEL_EXT_MODULE_ROOT := kernel/samsung/sm7450-modules
-TARGET_KERNEL_EXT_MODULES := \
-    qcom/opensource/mmrm-driver \
-    qcom/opensource/audio-kernel \
-    qcom/opensource/datarmnet/core \
-    qcom/opensource/datarmnet-ext/shs \
-    qcom/opensource/datarmnet-ext/sch \
-    qcom/opensource/datarmnet-ext/perf \
-    qcom/opensource/datarmnet-ext/perf_tether \
-    qcom/opensource/datarmnet-ext/offload \
-    qcom/opensource/datarmnet-ext/aps \
-    qcom/opensource/datarmnet-ext/wlan \
-    qcom/opensource/wlan/qcacld-3.0/.qca6750 \
-    qcom/opensource/camera-kernel \
-    qcom/opensource/display-drivers/msm \
-    qcom/opensource/video-driver \
-    qcom/opensource/eva-kernel \
-    qcom/opensource/cvp-kernel \
-    qcom/opensource/dataipa/drivers/platform/msm
-
 # DTB and DTBO
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_KERNEL_SEPARATED_DTBO := true
@@ -104,6 +83,10 @@ BOARD_KERNEL_SEPARATED_DTBO := true
 vendor_boot_stage := $(TARGET_KERNEL_SOURCE)/modules.list.x55.vendor_boot
 recovery_stage := $(TARGET_KERNEL_SOURCE)/modules.list.x55.recovery
 vendor_dlkm_stage := $(TARGET_KERNEL_SOURCE)/modules.list.x55.vendor_dlkm
+vendor_blocklist := $(TARGET_KERNEL_SOURCE)/modules.vendor_blocklist.msm.x55
+
+# Install the vendor_boot modules exactly as listed by the kernel
+BOOT_KERNEL_MODULES := $(notdir $(shell cat $(vendor_boot_stage)))
 
 # Wire up vendor_dlkm modules.load
 BOARD_VENDOR_KERNEL_MODULES_LOAD := $(notdir $(shell cat $(vendor_dlkm_stage)))
@@ -113,6 +96,10 @@ BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(notdir $(shell cat $(vendor_boot_s
 
 # Wire up recovery
 BOARD_RECOVERY_KERNEL_MODULES_LOAD := $(notdir $(shell cat $(recovery_stage)))
+
+# Use the kernel module blocklist for both vendor_dlkm and vendor_boot
+BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(vendor_blocklist)
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_BLOCKLIST_FILE := $(vendor_blocklist)
 
 # mkbootimg
 BOARD_MKBOOTIMG_ARGS:= \
@@ -156,9 +143,9 @@ TARGET_COPY_OUT_SYSTEM_EXT := system_ext
 TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
 
 BOARD_SUPER_PARTITION_SIZE := 13631488000 # TODO: Fix hardcoded value
-BOARD_SUPER_PARTITION_GROUPS := samsung_dynamic_partitions
-BOARD_SAMSUNG_DYNAMIC_PARTITIONS_PARTITION_LIST := system system_ext vendor product odm vendor_dlkm
-BOARD_SAMSUNG_DYNAMIC_PARTITIONS_SIZE := 13627293696 # TODO: Fix hardcoded value
+BOARD_SUPER_PARTITION_GROUPS := qti_dynamic_partitions
+BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := system system_ext vendor product odm vendor_dlkm
+BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 13627293696 # TODO: Fix hardcoded value
 BOARD_USES_VENDOR_DLKM_PARTITION := true
 BOARD_USES_METADATA_PARTITION := true
 
@@ -225,7 +212,7 @@ TARGET_USERIMAGES_USE_F2FS := true
 BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD += $(recovery_stage)
 
 # Security patch level
-BOOT_SECURITY_PATCH := 2026-01-01
+BOOT_SECURITY_PATCH := 2026-11-01
 VENDOR_SECURITY_PATCH := $(BOOT_SECURITY_PATCH)
 
 # Verified Boot
@@ -256,10 +243,8 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
 TARGET_RECOVERY_UPDATER_LIBS := librecovery_updater_samsung_sm7450
 TARGET_RELEASETOOLS_EXTENSIONS := $(DEVICE_PATH)/releasetools
 
-# Modules (Comment these out if wiring up kernel modules (for now))
-# BOARD_RECOVERY_KERNEL_MODULES += $(wildcard $(DEVICE_PATH)/rootdir/modules/recovery/*.ko)
-# BOARD_VENDOR_KERNEL_MODULES += $(wildcard $(DEVICE_PATH)/rootdir/modules/vendor_dlkm/*.ko)
-# BOARD_VENDOR_RAMDISK_KERNEL_MODULES += $(wildcard $(DEVICE_PATH)/rootdir/modules/vendor_boot/*.ko)
-
 # Maintainer
 PRODUCT_MAINTAINER := SavedByLight, subhu2008, console-ramoops
+
+# For ramdisk
+BOARD_RAMDISK_USE_LZ4 := true
